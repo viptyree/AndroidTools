@@ -44,8 +44,8 @@
 - [x] Add public README, MIT license, privacy policy, contribution guide, and security policy.
 - [x] Add macOS GitHub Actions build and test workflow.
 - [x] Build and verify a Universal 2 Release application for Intel and Apple Silicon.
-- [ ] Create the public GitHub repository and push the source.
-- [ ] Publish GitHub Release v0.2.0 with ZIP and SHA-256 assets.
+- [x] Create the public GitHub repository and push the source.
+- [x] Publish GitHub Release v0.2.0 with ZIP and SHA-256 assets.
 
 ## Validation
 
