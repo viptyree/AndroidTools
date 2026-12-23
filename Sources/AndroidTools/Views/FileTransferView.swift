@@ -3,8 +3,8 @@ import SwiftUI
 struct FileTransferView: View {
     @EnvironmentObject private var app: AppState
     @AppStorage(PreferenceKeys.transferLocalFiles) private var localFilesJSON = "[]"
-    @AppStorage(PreferenceKeys.transferRemoteDestination) private var remoteDestination = "/sdcard/Download"
-    @AppStorage(PreferenceKeys.transferBrowsePath) private var browsePath = "/sdcard/Download"
+    @AppStorage(PreferenceKeys.transferRemoteDestination) private var remoteDestination = AndroidRemotePath.sdCardDownload
+    @AppStorage(PreferenceKeys.transferBrowsePath) private var browsePath = AndroidRemotePath.sdCardDownload
     @AppStorage(PreferenceKeys.transferLastLocalDirectory) private var lastLocalDirectoryPath = ""
     @AppStorage(PreferenceKeys.transferPullDestination) private var pullDestinationPath = FileManager.default.urls(
         for: .downloadsDirectory,
@@ -15,6 +15,9 @@ struct FileTransferView: View {
     private var localFiles: [URL] { StoredPathList.urls(from: localFilesJSON) }
     private var lastLocalDirectory: URL? { StoredPath.url(from: lastLocalDirectoryPath) }
     private var pullDestination: URL? { StoredPath.url(from: pullDestinationPath) }
+    private var isCurrentRemoteDirectoryLoaded: Bool {
+        app.loadedRemotePath == AndroidRemotePath.normalized(browsePath)
+    }
 
     var body: some View {
         PageScaffold(
@@ -60,8 +63,14 @@ struct FileTransferView: View {
                         .frame(maxHeight: 100)
                     }
 
-                    TextField("手机目标目录", text: $remoteDestination)
-                        .textFieldStyle(.roundedBorder)
+                    HStack {
+                        TextField("手机目标目录", text: $remoteDestination)
+                            .textFieldStyle(.roundedBorder)
+                        Button("SD卡 Download") {
+                            remoteDestination = AndroidRemotePath.sdCardDownload
+                        }
+                        .help("将手机保存目录设为 /sdcard/Download")
+                    }
 
                     Button {
                         let files = localFiles
@@ -90,7 +99,7 @@ struct FileTransferView: View {
                 }
             }
 
-            SectionCard(title: "Android → Mac", subtitle: "浏览手机目录，可按住 Command 多选文件或目录") {
+            SectionCard(title: "Android → Mac", subtitle: "打开手机目录后，可拉取目录内容；也可按住 Command 多选文件或子目录") {
                 HStack {
                     TextField("手机目录", text: $browsePath)
                         .textFieldStyle(.roundedBorder)
@@ -156,10 +165,22 @@ struct FileTransferView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(app.isBusy || selectedRemotePaths.isEmpty || pullDestination == nil)
+                    Button {
+                        guard let destination = pullDestination else { return }
+                        let paths = app.remoteEntries.map(\.path)
+                        Task { await app.pull(remotePaths: paths, destination: destination) }
+                    } label: {
+                        Label("Pull 当前目录内容", systemImage: "arrow.down.to.line")
+                    }
+                    .disabled(app.isBusy || !isCurrentRemoteDirectoryLoaded || app.remoteEntries.isEmpty || pullDestination == nil)
                 }
             }
 
             OperationLogView()
+        }
+        .onAppear {
+            remoteDestination = AndroidRemotePath.normalized(remoteDestination)
+            browsePath = AndroidRemotePath.normalized(browsePath)
         }
     }
 }

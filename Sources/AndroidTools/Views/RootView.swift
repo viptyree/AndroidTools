@@ -56,12 +56,28 @@ struct RootView: View {
             }
         }
         .padding(8)
-        .alert(item: $app.presentedError) { error in
-            Alert(
-                title: Text(error.title),
-                message: Text(error.message),
-                dismissButton: .default(Text("好"))
-            )
+        .sheet(item: $app.presentedError) { error in
+            VStack(alignment: .leading, spacing: 16) {
+                Text(error.title).font(.headline)
+                ScrollView {
+                    Text(error.message)
+                        .font(.system(.body, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                HStack {
+                    Button("复制详情") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(error.message, forType: .string)
+                    }
+                    Spacer()
+                    Button("好") { app.presentedError = nil }
+                        .keyboardShortcut(.defaultAction)
+                        .keyboardShortcut(.cancelAction)
+                }
+            }
+            .padding(24)
+            .frame(width: 640, height: 420)
         }
     }
 }

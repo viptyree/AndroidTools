@@ -143,8 +143,7 @@ struct ADBService: Sendable {
     }
 
     private func normalizedRemotePath(_ path: String) -> String {
-        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "/sdcard/Download" : trimmed
+        AndroidRemotePath.normalized(path)
     }
 
     private func shellQuote(_ value: String) -> String {

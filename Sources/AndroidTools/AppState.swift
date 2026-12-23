@@ -14,7 +14,8 @@ final class AppState: ObservableObject {
         }
     }
     @Published var remoteEntries: [RemoteEntry] = []
-    @Published var remotePath = "/sdcard/Download"
+    @Published var remotePath = AndroidRemotePath.sdCardDownload
+    @Published var loadedRemotePath: String?
     @Published var logs: [OperationLog] = []
     @Published var isBusy = false
     @Published var presentedError: PresentedError?
@@ -116,6 +117,8 @@ final class AppState: ObservableObject {
 
     func browseRemote(path: String) async {
         isBusy = true
+        loadedRemotePath = nil
+        remoteEntries = []
         defer { isBusy = false }
 
         do {
@@ -124,6 +127,7 @@ final class AppState: ObservableObject {
             let entries = try await adbService.listDirectory(adb: adb, serial: device.serial, path: path)
             remotePath = normalizedRemotePath(path)
             remoteEntries = entries
+            loadedRemotePath = remotePath
             appendLog(.success, "已读取 \(remotePath)：\(entries.count) 项")
         } catch {
             report(error, title: "读取手机目录失败")
@@ -278,7 +282,6 @@ final class AppState: ObservableObject {
     }
 
     private func normalizedRemotePath(_ path: String) -> String {
-        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "/sdcard/Download" : trimmed
+        AndroidRemotePath.normalized(path)
     }
 }

@@ -73,6 +73,29 @@ final class ADBServiceTests: XCTestCase {
         )
     }
 
+    func testPushFallsBackToSDCardDownloadWhenSavedDestinationIsMacPath() async throws {
+        let recorder = CommandRecorder()
+        let service = ADBService(runner: RecordingRunner(
+            recorder: recorder,
+            result: successfulResult("1 file pushed")
+        ))
+        let localFile = URL(fileURLWithPath: "/Users/test/book.epub")
+
+        _ = try await service.push(
+            adb: adbURL,
+            serial: "phone-1",
+            localURLs: [localFile],
+            remoteDirectory: "/Users/test/book.epub"
+        )
+
+        let commands = await recorder.snapshot()
+        let command = try XCTUnwrap(commands.first)
+        XCTAssertEqual(
+            command.arguments,
+            ["-s", "phone-1", "push", "/Users/test/book.epub", "/sdcard/Download"]
+        )
+    }
+
     func testRemoteDirectoryIsQuotedInsideDeviceShellCommand() async throws {
         let recorder = CommandRecorder()
         let service = ADBService(runner: RecordingRunner(

@@ -50,13 +50,16 @@
 ## Validation
 
 - [x] `swift build`
-- [x] `swift test` — 10 tests, 0 failures.
+- [x] `swift test` — 15 tests, 0 failures.
 - [x] Release build and strict codesign verification.
 - [x] Installed-bundle icon and version verification.
 - [x] Launch smoke test from `/Applications` with Xcode 16.2 toolchain.
 
 ## Follow-up hardening
 
+- [x] Allow pulling all contents of the open Android directory into the chosen Mac directory.
+- [x] Keep long external-tool errors readable in a scrollable, copyable dialog; strip jadx progress output so decompilation errors remain visible.
+- [x] Treat jadx partial decompilation (exit code 3) as success with a concise summary instead of a failure.
 - [ ] Validate every ADB workflow against one USB device and multiple wireless devices.
 - [ ] Add APK signing with apksigner and signing-key management.
 - [ ] Add Developer ID signing, notarization, and a distributable DMG.

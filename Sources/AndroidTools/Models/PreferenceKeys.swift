@@ -23,6 +23,22 @@ enum PreferenceKeys {
     static let screenshotsLatestCount = "AndroidTools.screenshots.latestCount"
 }
 
+enum AndroidRemotePath {
+    static let sdCardDownload = "/sdcard/Download"
+
+    static func normalized(_ path: String) -> String {
+        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return sdCardDownload }
+
+        // A remote adb destination must not be a macOS local path. Older saved
+        // preferences could contain the selected Mac file path by mistake.
+        if trimmed.hasPrefix("/Users/") || trimmed.hasPrefix("file://") {
+            return sdCardDownload
+        }
+        return trimmed
+    }
+}
+
 enum StoredPath {
     static func url(from path: String) -> URL? {
         let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
