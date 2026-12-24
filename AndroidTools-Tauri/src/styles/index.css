@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --app-bg: 248 249 251;
+  --panel-bg: 255 255 255;
+  --border-color: 227 230 235;
+  --ink: 17 24 39;
+  --muted: 100 112 133;
+  --primary: 40 105 230;
+  --danger: 217 45 32;
+  --success: 22 128 60;
+  --warning: 181 104 4;
+  color-scheme: light;
+}
+
+.dark {
+  --app-bg: 15 17 23;
+  --panel-bg: 24 27 36;
+  --border-color: 46 52 66;
+  --ink: 228 232 240;
+  --muted: 150 160 178;
+  --primary: 91 141 255;
+  --danger: 240 82 82;
+  --success: 52 168 83;
+  --warning: 240 170 50;
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  @apply bg-app text-ink font-sans antialiased text-[13px];
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--muted) / 0.3);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.input {
+  @apply w-full rounded-md border border-line bg-panel px-2.5 py-1.5 text-[13px] text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50 placeholder:text-muted/70;
+}
+
+.label {
+  @apply mb-1 block text-[12px] font-medium text-muted;
+}
+
+.react-flow__node {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__handle {
+  width: 9px !important;
+  height: 9px !important;
+  border: 2px solid rgb(var(--panel-bg)) !important;
+  background: rgb(var(--primary)) !important;
+}
+
+.react-flow__handle[data-type='target'] {
+  background: rgb(var(--success)) !important;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+pre.mono {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

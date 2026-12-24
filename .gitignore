@@ -5,3 +5,12 @@ dist/
 DerivedData/
 *.xcuserstate
 xcuserdata/
+
+# AI development records
+.superpowers/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+!.env.sample
